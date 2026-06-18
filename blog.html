@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>وبلاگ — سالن زیبایی آوا</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<div id="navPlaceholder"></div>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="sub">سالن زیبایی آوا</span>
+    <h1>وبلاگ زیبایی</h1>
+    <p>نکات، ترفندها و راهنماهای تخصصی برای زیبایی پایدار.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-tabs" id="blogTabs">
+      <button class="filter-tab active" data-cat="همه">همه</button>
+      <button class="filter-tab" data-cat="پوست">پوست</button>
+      <button class="filter-tab" data-cat="مو">مو</button>
+      <button class="filter-tab" data-cat="ناخن">ناخن</button>
+      <button class="filter-tab" data-cat="آرایش">آرایش</button>
+    </div>
+    <div class="blog-grid" id="blogGrid"></div>
+    <div id="emptyBlog" style="display:none;text-align:center;padding:4rem 0;color:var(--text-2);">
+      <i class="fas fa-newspaper" style="font-size:3rem;margin-bottom:1rem;display:block;opacity:.3;"></i>
+      <p>هنوز مطلبی در این دسته منتشر نشده.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Blog post modal -->
+<div class="blog-modal-overlay hidden" id="blogModal" onclick="if(event.target===this)closeBlogModal()">
+  <div class="blog-modal">
+    <button class="blog-modal-close" onclick="closeBlogModal()"><i class="fas fa-times"></i></button>
+    <img id="modalImg" src="" alt="" class="blog-modal-img"/>
+    <div class="blog-modal-body">
+      <div class="blog-card-meta" id="modalMeta"></div>
+      <h2 id="modalTitle" style="font-size:1.6rem;margin:0.8rem 0 1.2rem;"></h2>
+      <div id="modalContent" style="font-size:0.95rem;line-height:2.1;color:var(--text-2);"></div>
+      <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:0.7rem;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--rose-dim);display:flex;align-items:center;justify-content:center;color:var(--rose);"><i class="fas fa-user"></i></div>
+        <div>
+          <div id="modalAuthor" style="font-weight:700;font-size:0.9rem;"></div>
+          <div id="modalDate" style="font-size:0.8rem;color:var(--text-2);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footerPlaceholder"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navPlaceholder').innerHTML = renderNav('وبلاگ');
+  document.getElementById('footerPlaceholder').innerHTML = renderFooter();
+
+  let activeCat = 'همه';
+
+  function renderBlog() {
+    const posts = Salon.blog.get();
+    const filtered = activeCat === 'همه' ? posts : posts.filter(p => p.category === activeCat);
+    const grid = document.getElementById('blogGrid');
+    const empty = document.getElementById('emptyBlog');
+    if (!filtered.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    grid.innerHTML = filtered.map(p => `
+      <div class="blog-card reveal" onclick="openPost(${p.id})" style="cursor:pointer;">
+        <div class="blog-card-img"><img src="${p.image}" alt="${p.title}" loading="lazy"/></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <i class="fas fa-tag"></i>${p.category}
+            <i class="fas fa-clock" style="margin-right:0.5rem;"></i>${p.readTime}
+          </div>
+          <h3>${p.title}</h3>
+          <p>${p.excerpt}</p>
+        </div>
+        <div class="blog-card-footer">
+          <span class="blog-card-author"><i class="fas fa-user"></i>${p.author}</span>
+          <span class="blog-read-more">بیشتر بخوانید <i class="fas fa-arrow-left"></i></span>
+        </div>
+      </div>`).join('');
+    setTimeout(() => document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible')), 50);
+  }
+
+  function openPost(id) {
+    const p = Salon.blog.get().find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('modalImg').src       = p.image;
+    document.getElementById('modalTitle').textContent = p.title;
+    document.getElementById('modalMeta').innerHTML = `<i class="fas fa-tag"></i>${p.category} <i class="fas fa-clock" style="margin-right:.5rem;"></i>${p.readTime}`;
+    document.getElementById('modalContent').innerHTML = (p.content || p.excerpt).replace(/\n/g,'<br>');
+    document.getElementById('modalAuthor').textContent = p.author;
+    document.getElementById('modalDate').textContent   = p.date;
+    document.getElementById('blogModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeBlogModal() {
+    document.getElementById('blogModal').classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('blogTabs').addEventListener('click', e => {
+    const tab = e.target.closest('.filter-tab');
+    if (!tab) return;
+    activeCat = tab.dataset.cat;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderBlog();
+  });
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBlogModal(); });
+  renderBlog();
+</script>
+</body>
+</html>

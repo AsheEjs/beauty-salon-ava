@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>تیم ما — سالن زیبایی آوا</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<div id="navPlaceholder"></div>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="sub">سالن زیبایی آوا</span>
+    <h1>تیم متخصصان</h1>
+    <p>با افراد پشت زیبایی شما آشنا شوید — هر کدام بهترین در حوزه خود.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="team-grid" id="teamGrid"></div>
+  </div>
+</section>
+
+<!-- Staff detail modal -->
+<div class="blog-modal-overlay hidden" id="staffModal" onclick="if(event.target===this)closeStaffModal()">
+  <div class="blog-modal" style="max-width:600px;">
+    <button class="blog-modal-close" onclick="closeStaffModal()"><i class="fas fa-times"></i></button>
+    <img id="modalPhoto" src="" alt="" class="blog-modal-img" style="height:280px;object-position:top;"/>
+    <div class="blog-modal-body">
+      <span class="sub" id="modalRole"></span>
+      <h2 id="modalName" style="font-size:1.6rem;margin-bottom:1rem;"></h2>
+      <p id="modalBio" style="font-size:0.95rem;line-height:1.9;margin-bottom:1.5rem;"></p>
+      <div style="margin-bottom:1.5rem;">
+        <div class="sub" style="margin-bottom:0.7rem;">تخصص‌ها</div>
+        <div class="team-specialties" id="modalSpecialties"></div>
+      </div>
+      <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+        <a href="reservation.html" class="btn btn-rose">رزرو نوبت <i class="fas fa-arrow-left"></i></a>
+        <a href="consult.html" class="btn btn-outline">مشاوره آنلاین</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footerPlaceholder"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navPlaceholder').innerHTML = renderNav('تیم ما');
+  document.getElementById('footerPlaceholder').innerHTML = renderFooter();
+
+  function renderTeam() {
+    const staff = Salon.staff.get().filter(s => !s.isManager && s.isActive);
+    document.getElementById('teamGrid').innerHTML = staff.map(s => `
+      <div class="team-card reveal">
+        <div class="team-card-top">
+          <img src="${s.photo}" alt="${s.name}" loading="lazy"/>
+          <div class="team-card-role"><span>${s.role}</span></div>
+        </div>
+        <div class="team-card-body">
+          <h3>${s.name}</h3>
+          <p>${s.bio}</p>
+          <div class="team-specialties">${s.specialties.map(sp => `<span class="sp-tag">${sp}</span>`).join('')}</div>
+        </div>
+        <div class="team-card-actions">
+          <button class="btn btn-outline btn-sm" onclick="openStaffModal(${s.id})" style="flex:1;">مشاهده پروفایل</button>
+          <a href="consult.html" class="btn btn-rose btn-sm" style="flex:1;">مشاوره</a>
+        </div>
+      </div>`).join('');
+    setTimeout(() => document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible')), 50);
+  }
+
+  function openStaffModal(id) {
+    const s = Salon.staff.byId(id);
+    if (!s) return;
+    document.getElementById('modalPhoto').src     = s.photo;
+    document.getElementById('modalName').textContent = s.name;
+    document.getElementById('modalRole').textContent = s.role;
+    document.getElementById('modalBio').textContent  = s.bio;
+    document.getElementById('modalSpecialties').innerHTML = s.specialties.map(sp => `<span class="sp-tag">${sp}</span>`).join('');
+    document.getElementById('staffModal').classList.remove('hidden');
+  }
+  function closeStaffModal() { document.getElementById('staffModal').classList.add('hidden'); }
+
+  renderTeam();
+</script>
+</body>
+</html>

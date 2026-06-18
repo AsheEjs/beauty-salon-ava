@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>تماس با ما — سالن زیبایی آوا</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<div id="navPlaceholder"></div>
+
+<div class="page-hero">
+  <div class="container">
+    <span class="sub">سالن زیبایی آوا</span>
+    <h1>تماس با ما</h1>
+    <p>خوشحال می‌شویم صدای شما را بشنویم.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Info Cards -->
+    <div class="contact-grid">
+      <div class="contact-info-card reveal">
+        <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+        <h3>آدرس</h3>
+        <p>تهران، خیابان ولیعصر، پاساژ آفتاب، طبقه دوم، واحد ۲۱۸</p>
+      </div>
+      <div class="contact-info-card reveal">
+        <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+        <h3>تلفن</h3>
+        <p dir="ltr">۰۲۱-۸۸۱۲۳۴۵۶</p>
+        <p dir="ltr">۰۹۱۲-۳۴۵-۶۷۸۹</p>
+      </div>
+      <div class="contact-info-card reveal">
+        <div class="contact-icon"><i class="fas fa-clock"></i></div>
+        <h3>ساعات کاری</h3>
+        <p>شنبه تا پنجشنبه</p>
+        <p>۱۰:۰۰ — ۲۰:۰۰</p>
+        <p style="color:var(--rose);">جمعه: ۱۲:۰۰ — ۱۸:۰۰</p>
+      </div>
+      <div class="contact-info-card reveal">
+        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+        <h3>ایمیل</h3>
+        <p>info@ava-salon.ir</p>
+        <div style="display:flex;gap:0.7rem;margin-top:1rem;justify-content:center;">
+          <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-telegram"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map + Form -->
+    <div class="contact-bottom" style="margin-top:4rem;">
+      <div class="contact-map-wrap reveal">
+        <div class="map-placeholder">
+          <div class="map-inner">
+            <div class="map-pin"><i class="fas fa-map-pin"></i></div>
+            <p>سالن زیبایی آوا</p>
+            <span>پاساژ آفتاب، تهران</span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form-wrap reveal">
+        <h2 style="margin-bottom:0.5rem;">پیام برای ما</h2>
+        <p style="color:var(--text-2);margin-bottom:2rem;font-size:0.9rem;">سوال، پیشنهاد یا انتقادتان را با ما در میان بگذارید.</p>
+        <form id="contactForm" onsubmit="submitContact(event)">
+          <div class="form-row">
+            <div class="form-group"><label>نام</label><input type="text" id="cName" placeholder="نام شما" required/></div>
+            <div class="form-group"><label>شماره موبایل</label><input type="tel" id="cPhone" placeholder="۰۹۱۲..." dir="ltr"/></div>
+          </div>
+          <div class="form-group"><label>موضوع</label>
+            <select id="cSubject">
+              <option>سوال درباره خدمات</option>
+              <option>رزرو نوبت</option>
+              <option>شکایت یا انتقاد</option>
+              <option>پیشنهاد همکاری</option>
+              <option>سایر</option>
+            </select>
+          </div>
+          <div class="form-group"><label>پیام شما</label><textarea id="cMessage" rows="5" placeholder="پیام خود را بنویسید..." required></textarea></div>
+          <button class="btn btn-rose btn-full" type="submit"><i class="fas fa-paper-plane"></i> ارسال پیام</button>
+        </form>
+        <div id="contactSuccess" style="display:none;text-align:center;padding:2rem;">
+          <div style="width:60px;height:60px;background:var(--rose-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;color:var(--rose);font-size:1.5rem;"><i class="fas fa-check"></i></div>
+          <h3>پیام شما ارسال شد!</h3>
+          <p style="color:var(--text-2);margin:0.5rem 0 1.5rem;">در اسرع وقت با شما تماس خواهیم گرفت.</p>
+          <button class="btn btn-outline" onclick="resetContact()">ارسال پیام جدید</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div id="footerPlaceholder"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navPlaceholder').innerHTML = renderNav('تماس');
+  document.getElementById('footerPlaceholder').innerHTML = renderFooter();
+
+  function submitContact(e) {
+    e.preventDefault();
+    document.getElementById('contactForm').style.display = 'none';
+    document.getElementById('contactSuccess').style.display = 'block';
+  }
+  function resetContact() {
+    document.getElementById('contactForm').reset();
+    document.getElementById('contactForm').style.display = 'block';
+    document.getElementById('contactSuccess').style.display = 'none';
+  }
+
+  setTimeout(() => {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+    initScrollReveal();
+  }, 100);
+</script>
+</body>
+</html>

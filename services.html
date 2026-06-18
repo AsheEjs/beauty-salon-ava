@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>خدمات — سالن زیبایی آوا</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<div id="navPlaceholder"></div>
+<div class="page-hero">
+  <div class="container">
+    <span class="sub">سالن زیبایی آوا</span>
+    <h1>خدمات ما</h1>
+    <p>تمام خدمات تخصصی پوست، مو، ناخن و آرایش با بهترین تجهیزات.</p>
+  </div>
+</div>
+<section class="section">
+  <div class="container">
+    <div class="filter-tabs" id="serviceTabs">
+      <button class="filter-tab active" data-cat="همه">همه</button>
+      <button class="filter-tab" data-cat="پوست">پوست</button>
+      <button class="filter-tab" data-cat="مو">مو</button>
+      <button class="filter-tab" data-cat="ناخن">ناخن</button>
+      <button class="filter-tab" data-cat="آرایش">آرایش</button>
+    </div>
+    <div class="services-grid" id="servicesGrid"></div>
+  </div>
+</section>
+<div id="footerPlaceholder"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navPlaceholder').innerHTML = renderNav('خدمات');
+  document.getElementById('footerPlaceholder').innerHTML = renderFooter();
+
+  const CAT_CLASS = {'پوست':'skin','مو':'hair','ناخن':'nail','آرایش':'makeup'};
+  let activeCat = 'همه';
+
+  function renderServices() {
+    const all = Salon.services.get();
+    const filtered = activeCat === 'همه' ? all : all.filter(s => s.category === activeCat);
+    document.getElementById('servicesGrid').innerHTML = filtered.map(s => `
+      <div class="service-card reveal">
+        <div class="service-card-img"><img src="${s.image}" alt="${s.name}" loading="lazy"/></div>
+        <div class="service-card-body">
+          <span class="tag tag-${CAT_CLASS[s.category]||'skin'}">${s.category}</span>
+          <h3 style="margin-top:0.6rem;">${s.name}</h3>
+          <p>${s.desc}</p>
+        </div>
+        <div class="service-card-footer">
+          <div class="service-price">${s.price.toLocaleString('fa-IR')} <small>تومان</small></div>
+          <div class="service-duration"><i class="fas fa-clock"></i> ${s.duration} دقیقه</div>
+        </div>
+        <div style="padding:0 1.4rem 1.4rem;">
+          <a href="reservation.html" class="btn btn-rose btn-sm btn-full">رزرو این خدمت <i class="fas fa-arrow-left"></i></a>
+        </div>
+      </div>`).join('');
+    setTimeout(() => {
+      document.querySelectorAll('#servicesGrid .reveal').forEach(el => el.classList.add('visible'));
+    }, 50);
+  }
+
+  document.getElementById('serviceTabs').addEventListener('click', e => {
+    const tab = e.target.closest('.filter-tab');
+    if (!tab) return;
+    activeCat = tab.dataset.cat;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderServices();
+  });
+
+  renderServices();
+</script>
+</body>
+</html>

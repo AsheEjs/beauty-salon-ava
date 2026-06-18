@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>رزرو نوبت — سالن زیبایی آوا</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<div id="navPlaceholder"></div>
+
+<div class="page-hero" style="padding-bottom:3rem;">
+  <div class="container">
+    <span class="sub">سالن زیبایی آوا</span>
+    <h1>رزرو نوبت آنلاین</h1>
+    <p>در سه مرحله ساده نوبت خود را رزرو کنید.</p>
+  </div>
+</div>
+
+<section class="section" style="padding-top:3rem;">
+  <div class="container">
+
+    <!-- Steps indicator -->
+    <div class="reservation-steps" id="resSteps" style="max-width:500px;margin:0 auto 3rem;">
+      <div class="res-step active" data-step="1">
+        <div class="res-step-num">۱</div>
+        <div class="res-step-label">خدمت و متخصص</div>
+      </div>
+      <div class="res-step-divider"></div>
+      <div class="res-step" data-step="2">
+        <div class="res-step-num">۲</div>
+        <div class="res-step-label">تاریخ و ساعت</div>
+      </div>
+      <div class="res-step-divider"></div>
+      <div class="res-step" data-step="3">
+        <div class="res-step-num">۳</div>
+        <div class="res-step-label">اطلاعات شما</div>
+      </div>
+    </div>
+
+    <div class="reservation-layout">
+      <div>
+        <!-- Panel 1: Service + Staff -->
+        <div class="res-panel" id="resPanel1">
+          <div class="res-panel-title"><i class="fas fa-spa"></i> انتخاب خدمت و متخصص</div>
+          <div class="form-group">
+            <label>خدمت مورد نظر <span style="color:var(--rose);">*</span></label>
+            <select id="selService" onchange="onServiceChange()">
+              <option value="">— انتخاب کنید —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>متخصص (اختیاری)</label>
+            <select id="selStaff">
+              <option value="">— هر متخصص موجود —</option>
+            </select>
+          </div>
+          <div id="serviceDetails" style="display:none;background:var(--bg-2);border-radius:8px;padding:1.2rem;margin-bottom:1.2rem;border:1px solid var(--border);">
+            <div style="display:flex;gap:1rem;align-items:flex-start;">
+              <img id="svcImg" src="" style="width:80px;height:80px;object-fit:cover;border-radius:8px;flex-shrink:0;"/>
+              <div>
+                <h4 id="svcName" style="font-size:0.95rem;margin-bottom:0.3rem;"></h4>
+                <p id="svcDesc" style="font-size:0.8rem;margin-bottom:0.6rem;"></p>
+                <div style="display:flex;gap:1rem;">
+                  <span id="svcPrice" style="font-weight:800;color:var(--rose);font-size:0.95rem;"></span>
+                  <span id="svcDur" style="font-size:0.8rem;color:var(--text-3);display:flex;align-items:center;gap:0.3rem;"><i class="fas fa-clock"></i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-rose btn-full" onclick="goStep(2)">مرحله بعد: انتخاب تاریخ <i class="fas fa-arrow-left"></i></button>
+        </div>
+
+        <!-- Panel 2: Calendar + Time -->
+        <div class="res-panel hidden" id="resPanel2">
+          <div class="res-panel-title"><i class="fas fa-calendar-alt"></i> انتخاب تاریخ و ساعت</div>
+          <div class="calendar-wrap">
+            <div class="calendar-header">
+              <button class="cal-nav-btn" onclick="changeMonth(-1)"><i class="fas fa-chevron-right"></i></button>
+              <div class="cal-month-label" id="calMonthLabel"></div>
+              <button class="cal-nav-btn" onclick="changeMonth(1)"><i class="fas fa-chevron-left"></i></button>
+            </div>
+            <div class="calendar-grid" id="calDayNames"></div>
+            <div class="calendar-grid" id="calGrid"></div>
+          </div>
+          <div class="time-slots-wrap" id="timeSlotsWrap" style="display:none;">
+            <div class="time-slots-label" id="timeSlotsLabel"></div>
+            <div class="time-slots" id="timeSlots"></div>
+          </div>
+          <div style="display:flex;gap:0.8rem;margin-top:1.5rem;">
+            <button class="btn btn-outline" onclick="goStep(1)"><i class="fas fa-arrow-right"></i> برگشت</button>
+            <button class="btn btn-rose" style="flex:1;" onclick="goStep(3)">مرحله بعد: اطلاعات <i class="fas fa-arrow-left"></i></button>
+          </div>
+        </div>
+
+        <!-- Panel 3: Personal Info -->
+        <div class="res-panel hidden" id="resPanel3">
+          <div class="res-panel-title"><i class="fas fa-user"></i> اطلاعات شما</div>
+          <div class="form-row">
+            <div class="form-group"><label>نام <span style="color:var(--rose);">*</span></label><input type="text" id="resFirstName" placeholder="نام"/></div>
+            <div class="form-group"><label>نام خانوادگی <span style="color:var(--rose);">*</span></label><input type="text" id="resLastName" placeholder="نام خانوادگی"/></div>
+          </div>
+          <div class="form-group"><label>شماره موبایل <span style="color:var(--rose);">*</span></label><input type="tel" id="resPhone" placeholder="۰۹۱۲۳۴۵۶۷۸۹" dir="ltr"/></div>
+          <div class="form-group"><label>توضیحات (اختیاری)</label><textarea id="resNote" rows="3" placeholder="هر نکته خاصی که باید بدانیم..."></textarea></div>
+          <div style="display:flex;gap:0.8rem;margin-top:0.5rem;">
+            <button class="btn btn-outline" onclick="goStep(2)"><i class="fas fa-arrow-right"></i> برگشت</button>
+            <button class="btn btn-rose" style="flex:1;" onclick="submitReservation()"><i class="fas fa-check"></i> تأیید رزرو</button>
+          </div>
+        </div>
+
+        <!-- Panel Confirm -->
+        <div class="res-panel hidden" id="resPanelConfirm">
+          <div class="res-confirm">
+            <div class="res-confirm-icon"><i class="fas fa-check-circle"></i></div>
+            <h2>نوبت شما رزرو شد!</h2>
+            <p style="color:var(--text-2);">کد پیگیری سفارش:</p>
+            <div class="res-confirm-code" id="resConfirmCode"></div>
+            <p id="resConfirmSummary" style="color:var(--text-2);margin:1rem 0;font-size:0.9rem;line-height:2;"></p>
+            <div style="display:flex;gap:0.8rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem;">
+              <a href="index.html" class="btn btn-outline">بازگشت به خانه</a>
+              <a href="reservation.html" class="btn btn-rose">رزرو نوبت جدید</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Sidebar -->
+      <aside class="res-summary">
+        <h3>خلاصه رزرو</h3>
+        <div class="res-summary-item">
+          <div class="res-sum-icon"><i class="fas fa-spa"></i></div>
+          <div><div class="res-sum-label">خدمت</div><div class="res-sum-value" id="sumService">—</div></div>
+        </div>
+        <div class="res-summary-item">
+          <div class="res-sum-icon"><i class="fas fa-user-md"></i></div>
+          <div><div class="res-sum-label">متخصص</div><div class="res-sum-value" id="sumStaff">—</div></div>
+        </div>
+        <div class="res-summary-item">
+          <div class="res-sum-icon"><i class="fas fa-calendar"></i></div>
+          <div><div class="res-sum-label">تاریخ</div><div class="res-sum-value" id="sumDate">—</div></div>
+        </div>
+        <div class="res-summary-item">
+          <div class="res-sum-icon"><i class="fas fa-clock"></i></div>
+          <div><div class="res-sum-label">ساعت</div><div class="res-sum-value" id="sumTime">—</div></div>
+        </div>
+        <div class="res-summary-item">
+          <div class="res-sum-icon"><i class="fas fa-tag"></i></div>
+          <div><div class="res-sum-label">مبلغ</div><div class="res-sum-value" id="sumPrice" style="color:var(--rose);">—</div></div>
+        </div>
+      </aside>
+    </div>
+
+  </div>
+</section>
+
+<div id="footerPlaceholder"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navPlaceholder').innerHTML = renderNav('رزرو نوبت');
+  document.getElementById('footerPlaceholder').innerHTML = renderFooter();
+
+  const TIME_SLOTS = ['۹:۰۰','۱۰:۰۰','۱۱:۰۰','۱۲:۰۰','۱۴:۰۰','۱۵:۰۰','۱۶:۰۰','۱۷:۰۰','۱۸:۰۰'];
+  const MONTH_FA = ['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'];
+  const DAY_NAMES = ['یک','دو','سه','چهار','پنج','جمعه','شنبه'];
+
+  let state = { step:1, serviceId:null, staffId:null, date:null, time:null, calYear:null, calMonth:null };
+  const today = new Date();
+  state.calYear  = today.getFullYear();
+  state.calMonth = today.getMonth();
+
+  // Populate service dropdown
+  const selSvc = document.getElementById('selService');
+  Salon.services.get().forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.id; o.textContent = s.name + ' — ' + s.price.toLocaleString('fa-IR') + ' تومان';
+    selSvc.appendChild(o);
+  });
+
+  // Populate staff dropdown
+  function populateStaff(serviceId) {
+    const sel = document.getElementById('selStaff');
+    sel.innerHTML = '<option value="">— هر متخصص موجود —</option>';
+    const svc = Salon.services.get().find(s => s.id == serviceId);
+    const staffIds = svc ? svc.staffIds : [];
+    Salon.staff.get().filter(s => !s.isManager && s.isActive && (!staffIds.length || staffIds.includes(s.id))).forEach(s => {
+      const o = document.createElement('option');
+      o.value = s.id; o.textContent = s.name + ' — ' + s.role;
+      sel.appendChild(o);
+    });
+  }
+
+  function onServiceChange() {
+    const id = selSvc.value;
+    state.serviceId = id ? parseInt(id) : null;
+    const svc = id ? Salon.services.get().find(s => s.id == id) : null;
+    const det = document.getElementById('serviceDetails');
+    if (svc) {
+      document.getElementById('svcImg').src  = svc.image;
+      document.getElementById('svcName').textContent = svc.name;
+      document.getElementById('svcDesc').textContent = svc.desc;
+      document.getElementById('svcPrice').textContent = svc.price.toLocaleString('fa-IR') + ' تومان';
+      document.getElementById('svcDur').innerHTML = '<i class="fas fa-clock"></i> ' + svc.duration + ' دقیقه';
+      det.style.display = 'block';
+      document.getElementById('sumService').textContent = svc.name;
+      document.getElementById('sumPrice').textContent = svc.price.toLocaleString('fa-IR') + ' تومان';
+      populateStaff(id);
+    } else {
+      det.style.display = 'none';
+      document.getElementById('sumService').textContent = '—';
+      document.getElementById('sumPrice').textContent = '—';
+    }
+  }
+
+  document.getElementById('selStaff').addEventListener('change', function() {
+    state.staffId = this.value ? parseInt(this.value) : null;
+    const s = state.staffId ? Salon.staff.byId(state.staffId) : null;
+    document.getElementById('sumStaff').textContent = s ? s.name : 'هر متخصص موجود';
+  });
+
+  // Calendar
+  function renderCalendar() {
+    const y = state.calYear, m = state.calMonth;
+    document.getElementById('calMonthLabel').textContent = MONTH_FA[m] + ' ' + y;
+
+    // Day name headers
+    document.getElementById('calDayNames').innerHTML = DAY_NAMES.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+
+    const firstDay   = new Date(y, m, 1).getDay(); // 0=Sun
+    const daysInMonth = new Date(y, m+1, 0).getDate();
+
+    // Get booked dates from reservations
+    const reservations = Salon.reservations.get();
+    const bookedDates  = {};
+    reservations.forEach(r => {
+      if (r.status !== 'cancelled') {
+        bookedDates[r.date] = (bookedDates[r.date] || 0) + 1;
+      }
+    });
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+      const dateObj  = new Date(y, m, d);
+      const isPast   = dateObj < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const isToday  = dateObj.toDateString() === today.toDateString();
+      const isSelected = state.date === dateStr;
+      const hasBook  = bookedDates[dateStr] >= 8;
+      const cls = [
+        'cal-day',
+        isPast ? 'disabled' : '',
+        isToday && !isPast ? 'today' : '',
+        isSelected ? 'selected' : '',
+        !isPast && bookedDates[dateStr] ? 'has-booking' : '',
+      ].filter(Boolean).join(' ');
+      const num = d.toLocaleString('fa-IR');
+      html += `<div class="${cls}" onclick="${isPast||hasBook ? '' : `selectDate('${dateStr}')`}">${num}</div>`;
+    }
+    document.getElementById('calGrid').innerHTML = html;
+  }
+
+  function selectDate(dateStr) {
+    state.date = dateStr;
+    state.time = null;
+    document.getElementById('calGrid').querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+    event.target.classList.add('selected');
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dateObj = new Date(y, m-1, d);
+    const dateDisplay = dateObj.toLocaleDateString('fa-IR', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+    document.getElementById('sumDate').textContent = dateDisplay;
+    document.getElementById('timeSlotsLabel').textContent = 'ساعت‌های موجود برای ' + dateDisplay;
+    renderTimeSlots(dateStr);
+    document.getElementById('timeSlotsWrap').style.display = 'block';
+  }
+
+  function renderTimeSlots(dateStr) {
+    const booked = Salon.reservations.get().filter(r => r.date === dateStr && r.status !== 'cancelled').map(r => r.time);
+    document.getElementById('timeSlots').innerHTML = TIME_SLOTS.map(t => {
+      const isBooked = booked.includes(t);
+      const isSel = state.time === t;
+      return `<button class="time-slot${isBooked?' booked':''}${isSel?' selected':''}" onclick="${isBooked ? '' : `selectTime('${t}')`}">${t}</button>`;
+    }).join('');
+  }
+
+  function selectTime(t) {
+    state.time = t;
+    document.querySelectorAll('.time-slot').forEach(b => b.classList.remove('selected'));
+    event.target.classList.add('selected');
+    document.getElementById('sumTime').textContent = t;
+  }
+
+  function changeMonth(dir) {
+    state.calMonth += dir;
+    if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+    if (state.calMonth > 11){ state.calMonth = 0;  state.calYear++; }
+    renderCalendar();
+  }
+
+  // Step navigation
+  function goStep(step) {
+    // Validation
+    if (step === 2 && !state.serviceId) { showToast('لطفاً یک خدمت انتخاب کنید.','error'); return; }
+    if (step === 3 && (!state.date || !state.time)) { showToast('لطفاً تاریخ و ساعت را انتخاب کنید.','error'); return; }
+
+    state.step = step;
+    document.querySelectorAll('.res-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById('resPanel' + step).classList.remove('hidden');
+
+    // Update steps indicator
+    document.querySelectorAll('.res-step').forEach(s => {
+      const n = parseInt(s.dataset.step);
+      s.classList.toggle('active',    n === step);
+      s.classList.toggle('done',      n < step);
+    });
+
+    if (step === 2) renderCalendar();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function submitReservation() {
+    const fn = document.getElementById('resFirstName').value.trim();
+    const ln = document.getElementById('resLastName').value.trim();
+    const ph = document.getElementById('resPhone').value.trim();
+    if (!fn || !ph) { showToast('نام و شماره موبایل الزامی است.','error'); return; }
+
+    const svc   = Salon.services.get().find(s => s.id == state.serviceId);
+    const staff = state.staffId ? Salon.staff.byId(state.staffId) : null;
+    const resId = Salon.reservations.add({
+      customerName: fn + ' ' + ln,
+      customerPhone: ph,
+      note: document.getElementById('resNote').value,
+      serviceId: state.serviceId,
+      serviceName: svc ? svc.name : '',
+      servicePrice: svc ? svc.price : 0,
+      staffId: state.staffId,
+      staffName: staff ? staff.name : 'هر متخصص موجود',
+      date: state.date,
+      time: state.time,
+    });
+
+    document.getElementById('resConfirmCode').textContent = resId;
+    const [y,m,d] = state.date.split('-').map(Number);
+    const dateDisplay = new Date(y,m-1,d).toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    document.getElementById('resConfirmSummary').innerHTML =
+      `خدمت: ${svc ? svc.name : ''}<br>متخصص: ${staff ? staff.name : 'هر متخصص موجود'}<br>تاریخ: ${dateDisplay} — ساعت ${state.time}<br>مبلغ: ${svc ? svc.price.toLocaleString('fa-IR') : '—'} تومان`;
+
+    document.querySelectorAll('.res-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById('resPanelConfirm').classList.remove('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>

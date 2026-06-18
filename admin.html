@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>پنل مدیریت — سالن زیبایی آوا</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    * { box-sizing:border-box; }
+    body { background:var(--adm-bg); color:var(--adm-text, #F2EDE6); font-family:'Vazirmatn',sans-serif; margin:0; overflow-x:hidden; }
+    body.login-page { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+
+    /* ── LOGIN ── */
+    .login-box { background:var(--adm-bg-2); border:1px solid var(--adm-border); border-radius:16px; padding:3rem 2.5rem; width:100%; max-width:400px; text-align:center; }
+    .login-logo { font-size:2.5rem; color:var(--rose); margin-bottom:0.5rem; }
+    .login-box h2 { font-size:1.4rem; margin-bottom:0.3rem; }
+    .login-box p { color:rgba(242,237,230,0.5); font-size:0.85rem; margin-bottom:2rem; }
+    .login-error { color:#ff6b8a; font-size:0.85rem; margin-top:0.8rem; display:none; }
+
+    /* ── LAYOUT ── */
+    .adm-layout { display:flex; min-height:100vh; }
+    .adm-sidebar { width:260px; background:var(--adm-bg-2); border-left:1px solid var(--adm-border); display:flex; flex-direction:column; position:fixed; top:0; bottom:0; right:0; z-index:100; }
+    .adm-logo { padding:1.5rem 1.5rem 1rem; border-bottom:1px solid var(--adm-border); }
+    .adm-logo h2 { font-size:1.1rem; margin:0; }
+    .adm-logo span { font-size:0.75rem; color:var(--rose); }
+    .adm-user-info { padding:1rem 1.5rem; border-bottom:1px solid var(--adm-border); display:flex; align-items:center; gap:0.8rem; }
+    .adm-user-avatar { width:38px; height:38px; border-radius:50%; background:var(--rose-dim,rgba(196,137,154,.15)); display:flex; align-items:center; justify-content:center; color:var(--rose); font-size:1rem; flex-shrink:0; overflow:hidden; }
+    .adm-user-avatar img { width:100%; height:100%; object-fit:cover; }
+    .adm-user-name { font-weight:700; font-size:0.9rem; }
+    .adm-user-role { font-size:0.75rem; color:var(--rose); }
+    .adm-nav { flex:1; overflow-y:auto; padding:1rem 0; }
+    .adm-nav-item { display:flex; align-items:center; gap:0.8rem; padding:0.75rem 1.5rem; cursor:pointer; color:rgba(242,237,230,0.6); font-size:0.9rem; transition:all .2s; position:relative; }
+    .adm-nav-item:hover { background:var(--adm-bg-3,#2A1A28); color:#F2EDE6; }
+    .adm-nav-item.active { background:rgba(196,137,154,0.12); color:var(--rose); border-left:3px solid var(--rose); }
+    .adm-nav-item .icon { width:20px; text-align:center; }
+    .nav-badge { position:absolute; left:1rem; background:var(--rose); color:#fff; font-size:0.65rem; padding:0.15rem 0.5rem; border-radius:20px; font-weight:800; display:none; animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.6;} }
+    .adm-sidebar-footer { padding:1rem 1.5rem; border-top:1px solid var(--adm-border); }
+    .adm-main { margin-right:260px; flex:1; padding:2rem; }
+
+    /* ── TOP BAR ── */
+    .adm-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; }
+    .adm-topbar h1 { font-size:1.4rem; margin:0; }
+    .adm-topbar-actions { display:flex; gap:0.8rem; align-items:center; }
+
+    /* ── CARDS / STATS ── */
+    .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1.2rem; margin-bottom:2rem; }
+    .stat-card { background:var(--adm-bg-2); border:1px solid var(--adm-border); border-radius:12px; padding:1.4rem; }
+    .stat-card .stat-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; margin-bottom:1rem; }
+    .stat-card .stat-val { font-size:2rem; font-weight:800; line-height:1; }
+    .stat-card .stat-label { font-size:0.8rem; color:rgba(242,237,230,.5); margin-top:0.3rem; }
+    .icon-rose { background:rgba(196,137,154,.15); color:var(--rose); }
+    .icon-gold { background:rgba(184,155,122,.15); color:#B89B7A; }
+    .icon-green { background:rgba(100,200,150,.15); color:#64c896; }
+    .icon-blue  { background:rgba(100,160,220,.15); color:#64a0dc; }
+
+    /* ── TABLE ── */
+    .adm-table-wrap { background:var(--adm-bg-2); border:1px solid var(--adm-border); border-radius:12px; overflow:hidden; }
+    .adm-table-head { padding:1.2rem 1.5rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--adm-border); flex-wrap:wrap; gap:0.8rem; }
+    .adm-table-head h3 { margin:0; font-size:1rem; }
+    .adm-table { width:100%; border-collapse:collapse; }
+    .adm-table th { padding:0.8rem 1rem; text-align:right; font-size:0.78rem; color:rgba(242,237,230,.5); font-weight:600; border-bottom:1px solid var(--adm-border); white-space:nowrap; }
+    .adm-table td { padding:0.9rem 1rem; font-size:0.85rem; border-bottom:1px solid rgba(196,137,154,.08); vertical-align:middle; }
+    .adm-table tr:last-child td { border-bottom:none; }
+    .adm-table tr:hover td { background:var(--adm-bg-3,#2A1A28); }
+    .table-overflow { overflow-x:auto; }
+
+    /* ── STATUS BADGES ── */
+    .status { padding:0.25rem 0.7rem; border-radius:20px; font-size:0.72rem; font-weight:700; }
+    .st-pending   { background:rgba(255,180,50,.12);  color:#ffb432; }
+    .st-confirmed { background:rgba(100,200,150,.12); color:#64c896; }
+    .st-done      { background:rgba(100,160,220,.12); color:#64a0dc; }
+    .st-cancelled { background:rgba(255,80,80,.12);   color:#ff5050; }
+    .st-open      { background:rgba(255,180,50,.12);  color:#ffb432; }
+    .st-answered  { background:rgba(100,200,150,.12); color:#64c896; }
+
+    /* ── SEARCH ── */
+    .adm-search { background:var(--adm-bg-3,#2A1A28); border:1px solid var(--adm-border); border-radius:8px; padding:0.5rem 1rem; color:#F2EDE6; font-family:inherit; font-size:0.85rem; width:220px; }
+    .adm-search::placeholder { color:rgba(242,237,230,.35); }
+
+    /* ── MODAL ── */
+    .adm-modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:500; display:flex; align-items:center; justify-content:center; padding:1rem; }
+    .adm-modal-overlay.hidden { display:none; }
+    .adm-modal { background:var(--adm-bg-2); border:1px solid var(--adm-border); border-radius:16px; width:100%; max-width:560px; max-height:90vh; overflow-y:auto; }
+    .adm-modal-header { padding:1.5rem; border-bottom:1px solid var(--adm-border); display:flex; align-items:center; justify-content:space-between; }
+    .adm-modal-header h3 { margin:0; font-size:1.1rem; }
+    .adm-modal-body { padding:1.5rem; }
+    .adm-modal-footer { padding:1rem 1.5rem; border-top:1px solid var(--adm-border); display:flex; justify-content:flex-end; gap:0.8rem; }
+    .close-btn { background:none; border:none; color:rgba(242,237,230,.5); cursor:pointer; font-size:1.2rem; }
+    .close-btn:hover { color:#F2EDE6; }
+
+    /* ── FORM ELEMENTS IN ADMIN ── */
+    .adm-form-group { margin-bottom:1.2rem; }
+    .adm-form-group label { display:block; font-size:0.82rem; color:rgba(242,237,230,.6); margin-bottom:0.4rem; }
+    .adm-input { width:100%; background:var(--adm-bg-3,#2A1A28); border:1px solid var(--adm-border); border-radius:8px; padding:0.65rem 1rem; color:#F2EDE6; font-family:inherit; font-size:0.9rem; }
+    .adm-input:focus { outline:none; border-color:var(--rose); }
+    .adm-input[dir="ltr"] { text-align:left; }
+    .adm-select { width:100%; background:var(--adm-bg-3,#2A1A28); border:1px solid var(--adm-border); border-radius:8px; padding:0.65rem 1rem; color:#F2EDE6; font-family:inherit; font-size:0.9rem; cursor:pointer; }
+    .adm-select:focus { outline:none; border-color:var(--rose); }
+    .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+    /* ── BUTTONS ── */
+    .btn-adm-rose   { background:var(--rose); color:#fff; border:none; border-radius:8px; padding:0.6rem 1.2rem; cursor:pointer; font-family:inherit; font-size:0.85rem; font-weight:700; display:inline-flex; align-items:center; gap:0.4rem; }
+    .btn-adm-rose:hover { background:#b37589; }
+    .btn-adm-outline { background:none; border:1px solid var(--adm-border); color:rgba(242,237,230,.7); border-radius:8px; padding:0.55rem 1rem; cursor:pointer; font-family:inherit; font-size:0.82rem; }
+    .btn-adm-outline:hover { border-color:var(--rose); color:var(--rose); }
+    .btn-adm-ghost   { background:none; border:none; color:rgba(242,237,230,.5); cursor:pointer; font-family:inherit; font-size:0.82rem; padding:0.4rem 0.6rem; border-radius:6px; }
+    .btn-adm-ghost:hover { background:var(--adm-bg-3,#2A1A28); color:#F2EDE6; }
+    .btn-adm-danger  { background:rgba(255,80,80,.12); border:1px solid rgba(255,80,80,.3); color:#ff5050; border-radius:8px; padding:0.5rem 0.9rem; cursor:pointer; font-family:inherit; font-size:0.82rem; }
+    .btn-adm-danger:hover { background:rgba(255,80,80,.25); }
+
+    /* ── CHAT (admin side) ── */
+    .chat-admin-layout { display:grid; grid-template-columns:280px 1fr; gap:1.5rem; height:70vh; }
+    .chat-admin-list { background:var(--adm-bg-2); border:1px solid var(--adm-border); border-radius:12px; overflow-y:auto; }
+    .chat-admin-list-head { padding:1rem 1.2rem; border-bottom:1px solid var(--adm-border); font-weight:700; font-size:0.9rem; }
+    .cons-thread-item { padding:0.9rem 1.2rem; border-bottom:1px solid rgba(196,137,154,.08); cursor:pointer; transition:background .15s; }
+    .cons-thread-item:hover { background:var(--adm-bg-3,#2A1A28); }
+    .cons-thread-item.active { background:rgba(196,137,154,.12); border-right:3px solid var(--rose); }
+    .cons-thread-name { font-weight:700; font-size:0.88rem; }
+    .cons-thread-preview { font-size:0.75rem; color:rgba(242,237,230,.45); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:0.2rem; }
+    .cons-thread-meta { display:flex; align-items:center; justify-content:space-between; }
+    .chat-admin-panel { background:var(--adm-bg-2); border:1px solid var(--adm-border); border-radius:12px; display:flex; flex-direction:column; overflow:hidden; }
+    .adm-chat-header { padding:1rem 1.5rem; border-bottom:1px solid var(--adm-border); display:flex; align-items:center; gap:0.8rem; }
+    .adm-chat-messages { flex:1; overflow-y:auto; padding:1.5rem; display:flex; flex-direction:column; gap:1rem; }
+    .adm-msg { display:flex; gap:0.7rem; align-items:flex-end; }
+    .adm-msg.staff { flex-direction:row-reverse; }
+    .adm-msg-bubble { max-width:72%; padding:0.7rem 1rem; border-radius:12px; font-size:0.88rem; line-height:1.7; }
+    .adm-msg.customer .adm-msg-bubble { background:var(--adm-bg-3,#2A1A28); border-radius:12px 12px 12px 0; }
+    .adm-msg.staff    .adm-msg-bubble { background:rgba(196,137,154,.2); border-radius:12px 12px 0 12px; }
+    .adm-msg-time { font-size:0.68rem; color:rgba(242,237,230,.35); }
+    .adm-chat-input { padding:1rem 1.5rem; border-top:1px solid var(--adm-border); display:flex; gap:0.8rem; }
+    .adm-chat-input textarea { flex:1; background:var(--adm-bg-3,#2A1A28); border:1px solid var(--adm-border); border-radius:8px; padding:0.6rem 1rem; color:#F2EDE6; font-family:inherit; font-size:0.88rem; resize:none; }
+    .adm-chat-input textarea:focus { outline:none; border-color:var(--rose); }
+
+    /* ── STAFF MANAGEMENT ── */
+    .staff-card-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1.2rem; }
+    .staff-mgmt-card { background:var(--adm-bg-2); border:1px solid var(--adm-border); border-radius:12px; overflow:hidden; }
+    .staff-mgmt-card img { width:100%; height:140px; object-fit:cover; object-position:top; }
+    .staff-mgmt-body { padding:1rem; }
+    .staff-mgmt-name { font-weight:700; margin-bottom:0.2rem; }
+    .staff-mgmt-role { font-size:0.78rem; color:var(--rose); margin-bottom:0.8rem; }
+    .staff-mgmt-actions { display:flex; gap:0.5rem; }
+
+    /* ── BLOG ADMIN ── */
+    .blog-admin-card { background:var(--adm-bg-2); border:1px solid var(--adm-border); border-radius:12px; display:flex; gap:1rem; padding:1rem; align-items:flex-start; margin-bottom:0.8rem; }
+    .blog-admin-card img { width:80px; height:60px; object-fit:cover; border-radius:6px; flex-shrink:0; }
+    .blog-admin-info { flex:1; min-width:0; }
+    .blog-admin-title { font-weight:700; font-size:0.9rem; margin-bottom:0.2rem; }
+    .blog-admin-meta { font-size:0.75rem; color:rgba(242,237,230,.45); }
+    .blog-admin-actions { display:flex; gap:0.5rem; flex-shrink:0; }
+
+    /* ── NOTIFICATION TOAST ── */
+    .adm-toast { position:fixed; bottom:2rem; left:2rem; background:var(--adm-bg-2); border:1px solid var(--rose); border-radius:12px; padding:1rem 1.5rem; display:flex; align-items:center; gap:1rem; box-shadow:0 8px 32px rgba(0,0,0,.4); z-index:9999; transform:translateY(200%); transition:transform .4s cubic-bezier(.34,1.56,.64,1); max-width:320px; }
+    .adm-toast.show { transform:translateY(0); }
+    .adm-toast-icon { color:var(--rose); font-size:1.3rem; }
+    .adm-toast-title { font-weight:700; font-size:0.88rem; }
+    .adm-toast-msg { font-size:0.78rem; color:rgba(242,237,230,.6); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align:center; padding:4rem 1rem; color:rgba(242,237,230,.35); }
+    .empty-state i { font-size:3rem; margin-bottom:1rem; display:block; }
+
+    /* ── SECTION VISIBILITY ── */
+    .adm-section { display:none; }
+    .adm-section.active { display:block; }
+
+    /* ── MOBILE ── */
+    @media(max-width:768px) {
+      .adm-sidebar { width:100%; height:auto; position:relative; flex-direction:row; flex-wrap:wrap; }
+      .adm-main { margin-right:0; }
+      .chat-admin-layout { grid-template-columns:1fr; }
+      .form-row-2 { grid-template-columns:1fr; }
+      .stat-grid { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body class="login-page" id="adminBody">
+
+<!-- ── LOGIN SCREEN ── -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo"><i class="fas fa-spa"></i></div>
+    <h2>سالن زیبایی آوا</h2>
+    <p>پنل مدیریت — لطفاً وارد شوید</p>
+    <div class="adm-form-group">
+      <label>نام کاربری</label>
+      <input class="adm-input" type="text" id="loginUser" placeholder="username" dir="ltr" autocomplete="username"/>
+    </div>
+    <div class="adm-form-group">
+      <label>رمز عبور</label>
+      <input class="adm-input" type="password" id="loginPass" placeholder="••••••••" dir="ltr" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="btn-adm-rose" style="width:100%;justify-content:center;padding:.8rem;" onclick="doLogin()">
+      <i class="fas fa-sign-in-alt"></i> ورود
+    </button>
+    <div class="login-error" id="loginError">نام کاربری یا رمز عبور اشتباه است.</div>
+  </div>
+</div>
+
+<!-- ── ADMIN PANEL ── -->
+<div id="adminPanel" style="display:none;width:100%;">
+  <div class="adm-layout">
+
+    <!-- Sidebar -->
+    <nav class="adm-sidebar">
+      <div class="adm-logo">
+        <h2><i class="fas fa-spa" style="color:var(--rose);"></i> آوا سالن</h2>
+        <span>پنل مدیریت</span>
+      </div>
+      <div class="adm-user-info">
+        <div class="adm-user-avatar" id="sidebarAvatar"></div>
+        <div>
+          <div class="adm-user-name" id="sidebarName"></div>
+          <div class="adm-user-role" id="sidebarRole"></div>
+        </div>
+      </div>
+      <div class="adm-nav" id="sidebarNav"></div>
+      <div class="adm-sidebar-footer">
+        <button class="btn-adm-outline" style="width:100%;" onclick="doLogout()">
+          <i class="fas fa-sign-out-alt"></i> خروج
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="adm-main" id="adminMain">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="adm-section" id="secDashboard">
+        <div class="adm-topbar">
+          <h1>داشبورد</h1>
+          <div class="adm-topbar-actions">
+            <span id="dashDate" style="font-size:0.82rem;color:rgba(242,237,230,.45);"></span>
+          </div>
+        </div>
+        <div class="stat-grid" id="dashStats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;flex-wrap:wrap;">
+          <div class="adm-table-wrap">
+            <div class="adm-table-head"><h3>آخرین رزروها</h3></div>
+            <div class="table-overflow"><table class="adm-table" id="dashRecentRes"></table></div>
+          </div>
+          <div class="adm-table-wrap">
+            <div class="adm-table-head"><h3>آخرین مشاوره‌ها</h3></div>
+            <div id="dashRecentCons" style="padding:.5rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RESERVATIONS ── -->
+      <div class="adm-section" id="secReservations">
+        <div class="adm-topbar">
+          <h1>رزروها</h1>
+          <div class="adm-topbar-actions">
+            <input class="adm-search" type="text" id="resSearch" placeholder="جستجو..." oninput="renderResTable()"/>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <div class="table-overflow">
+            <table class="adm-table" id="resTable">
+              <thead><tr>
+                <th>کد رزرو</th><th>مشتری</th><th>خدمت</th><th>متخصص</th><th>تاریخ</th><th>ساعت</th><th>وضعیت</th><th>عملیات</th>
+              </tr></thead>
+              <tbody id="resTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CONSULTATIONS ── -->
+      <div class="adm-section" id="secConsultations">
+        <div class="adm-topbar">
+          <h1 id="consTitle">همه مشاوره‌ها</h1>
+          <div class="adm-topbar-actions">
+            <input class="adm-search" type="text" id="consSearch" placeholder="جستجو مشتری..." oninput="renderConsList()"/>
+          </div>
+        </div>
+        <div class="chat-admin-layout">
+          <div class="chat-admin-list">
+            <div class="chat-admin-list-head">گفتگوها</div>
+            <div id="consListItems"></div>
+          </div>
+          <div class="chat-admin-panel">
+            <div class="adm-chat-header" id="admChatHeader">
+              <div style="color:rgba(242,237,230,.4);">یک گفتگو انتخاب کنید</div>
+            </div>
+            <div class="adm-chat-messages" id="admChatMessages"></div>
+            <div class="adm-chat-input" id="admChatInputWrap" style="display:none;">
+              <textarea id="admChatInput" rows="2" placeholder="پاسخ خود را بنویسید..." onkeydown="onAdmChatKey(event)"></textarea>
+              <button class="btn-adm-rose" onclick="sendAdminReply()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STAFF MANAGEMENT (manager only) ── -->
+      <div class="adm-section" id="secStaff">
+        <div class="adm-topbar">
+          <h1>مدیریت کارکنان</h1>
+          <button class="btn-adm-rose" onclick="openStaffModal()"><i class="fas fa-plus"></i> افزودن کارمند</button>
+        </div>
+        <div class="staff-card-grid" id="staffCardGrid"></div>
+      </div>
+
+      <!-- ── BLOG MANAGEMENT ── -->
+      <div class="adm-section" id="secBlog">
+        <div class="adm-topbar">
+          <h1>مدیریت وبلاگ</h1>
+          <button class="btn-adm-rose" onclick="openBlogModal()"><i class="fas fa-plus"></i> مقاله جدید</button>
+        </div>
+        <div id="blogAdminList"></div>
+      </div>
+
+      <!-- ── SERVICES MANAGEMENT ── -->
+      <div class="adm-section" id="secServices">
+        <div class="adm-topbar">
+          <h1>مدیریت خدمات</h1>
+          <button class="btn-adm-rose" onclick="openSvcModal()"><i class="fas fa-plus"></i> خدمت جدید</button>
+        </div>
+        <div class="adm-table-wrap">
+          <div class="table-overflow">
+            <table class="adm-table" id="svcTable">
+              <thead><tr><th>تصویر</th><th>نام خدمت</th><th>دسته‌بندی</th><th>مدت</th><th>قیمت</th><th>عملیات</th></tr></thead>
+              <tbody id="svcTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ── MODALS ── -->
+
+<!-- Reservation Detail Modal -->
+<div class="adm-modal-overlay hidden" id="resDetailModal">
+  <div class="adm-modal">
+    <div class="adm-modal-header">
+      <h3>جزئیات رزرو</h3>
+      <button class="close-btn" onclick="closeModal('resDetailModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="adm-modal-body" id="resDetailBody"></div>
+    <div class="adm-modal-footer" id="resDetailFooter"></div>
+  </div>
+</div>
+
+<!-- Staff Modal -->
+<div class="adm-modal-overlay hidden" id="staffModal">
+  <div class="adm-modal">
+    <div class="adm-modal-header">
+      <h3 id="staffModalTitle">افزودن کارمند جدید</h3>
+      <button class="close-btn" onclick="closeModal('staffModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="adm-modal-body">
+      <input type="hidden" id="staffEditId"/>
+      <div class="form-row-2">
+        <div class="adm-form-group"><label>نام کامل *</label><input class="adm-input" id="sfName" placeholder="نام و نام خانوادگی"/></div>
+        <div class="adm-form-group"><label>سمت / تخصص *</label><input class="adm-input" id="sfRole" placeholder="مثل: متخصص پوست"/></div>
+      </div>
+      <div class="form-row-2">
+        <div class="adm-form-group"><label>نام کاربری *</label><input class="adm-input" id="sfUser" placeholder="username" dir="ltr"/></div>
+        <div class="adm-form-group"><label>رمز عبور *</label><input class="adm-input" type="password" id="sfPass" placeholder="حداقل ۶ کاراکتر" dir="ltr"/></div>
+      </div>
+      <div class="adm-form-group"><label>بیوگرافی</label><textarea class="adm-input" id="sfBio" rows="3" placeholder="معرفی مختصر..."></textarea></div>
+      <div class="adm-form-group"><label>تخصص‌ها (با کاما جدا کنید)</label><input class="adm-input" id="sfSpecialties" placeholder="مثال: بوتاکس، لیزر، میکرودرم"/></div>
+      <div class="adm-form-group"><label>لینک عکس</label><input class="adm-input" id="sfPhoto" placeholder="https://..."/></div>
+      <div class="adm-form-group" style="display:flex;align-items:center;gap:.8rem;">
+        <input type="checkbox" id="sfActive" checked style="width:auto;"/>
+        <label for="sfActive" style="cursor:pointer;">فعال</label>
+      </div>
+    </div>
+    <div class="adm-modal-footer">
+      <button class="btn-adm-outline" onclick="closeModal('staffModal')">انصراف</button>
+      <button class="btn-adm-rose" onclick="saveStaff()"><i class="fas fa-save"></i> ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<!-- Blog Modal -->
+<div class="adm-modal-overlay hidden" id="blogModal">
+  <div class="adm-modal" style="max-width:640px;">
+    <div class="adm-modal-header">
+      <h3 id="blogModalTitle">مقاله جدید</h3>
+      <button class="close-btn" onclick="closeModal('blogModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="adm-modal-body">
+      <input type="hidden" id="blogEditId"/>
+      <div class="adm-form-group"><label>عنوان مقاله *</label><input class="adm-input" id="blTitle" placeholder="عنوان..."/></div>
+      <div class="form-row-2">
+        <div class="adm-form-group"><label>دسته‌بندی</label>
+          <select class="adm-select" id="blCat">
+            <option>پوست</option><option>مو</option><option>ناخن</option><option>آرایش</option>
+          </select>
+        </div>
+        <div class="adm-form-group"><label>نویسنده</label><input class="adm-input" id="blAuthor" placeholder="نام نویسنده"/></div>
+      </div>
+      <div class="adm-form-group"><label>خلاصه</label><textarea class="adm-input" id="blExcerpt" rows="2" placeholder="یک خط خلاصه..."></textarea></div>
+      <div class="adm-form-group"><label>متن کامل</label><textarea class="adm-input" id="blContent" rows="8" placeholder="محتوای کامل مقاله..."></textarea></div>
+      <div class="adm-form-group"><label>لینک تصویر</label><input class="adm-input" id="blImg" placeholder="https://loremflickr.com/800/400/beauty?lock=..."/></div>
+      <div class="adm-form-group"><label>زمان مطالعه</label><input class="adm-input" id="blRead" placeholder="مثال: ۵ دقیقه"/></div>
+    </div>
+    <div class="adm-modal-footer">
+      <button class="btn-adm-outline" onclick="closeModal('blogModal')">انصراف</button>
+      <button class="btn-adm-rose" onclick="saveBlogPost()"><i class="fas fa-save"></i> انتشار</button>
+    </div>
+  </div>
+</div>
+
+<!-- Service Modal -->
+<div class="adm-modal-overlay hidden" id="svcModal">
+  <div class="adm-modal">
+    <div class="adm-modal-header">
+      <h3 id="svcModalTitle">خدمت جدید</h3>
+      <button class="close-btn" onclick="closeModal('svcModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="adm-modal-body">
+      <input type="hidden" id="svcEditId"/>
+      <div class="adm-form-group"><label>نام خدمت *</label><input class="adm-input" id="svName" placeholder="مثال: بوتاکس صورت"/></div>
+      <div class="form-row-2">
+        <div class="adm-form-group"><label>دسته‌بندی</label>
+          <select class="adm-select" id="svCat"><option>پوست</option><option>مو</option><option>ناخن</option><option>آرایش</option></select>
+        </div>
+        <div class="adm-form-group"><label>مدت (دقیقه)</label><input class="adm-input" id="svDur" type="number" placeholder="60" dir="ltr"/></div>
+      </div>
+      <div class="adm-form-group"><label>قیمت (تومان)</label><input class="adm-input" id="svPrice" type="number" placeholder="500000" dir="ltr"/></div>
+      <div class="adm-form-group"><label>توضیحات</label><textarea class="adm-input" id="svDesc" rows="3"></textarea></div>
+      <div class="adm-form-group"><label>لینک تصویر</label><input class="adm-input" id="svImg" placeholder="https://loremflickr.com/400/300/beauty?lock=..."/></div>
+    </div>
+    <div class="adm-modal-footer">
+      <button class="btn-adm-outline" onclick="closeModal('svcModal')">انصراف</button>
+      <button class="btn-adm-rose" onclick="saveService()"><i class="fas fa-save"></i> ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notification Toast -->
+<div class="adm-toast" id="admToast">
+  <div class="adm-toast-icon"><i class="fas fa-bell"></i></div>
+  <div>
+    <div class="adm-toast-title" id="toastTitle"></div>
+    <div class="adm-toast-msg" id="toastMsg"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+// ── Helpers ──────────────────────────────────────
+function formatDate(iso) {
+  if (!iso) return '—';
+  try { return new Date(iso).toLocaleDateString('fa-IR'); } catch(e) { return iso; }
+}
+function formatTime(iso) {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleTimeString('fa-IR', {hour:'2-digit',minute:'2-digit'}); } catch(e) { return ''; }
+}
+function showAdmToast(title, msg) {
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent   = msg;
+  const t = document.getElementById('admToast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// ── AUTH ─────────────────────────────────────────
+let currentUser = null;
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const user = Salon.auth.login(u, p);
+  if (!user) {
+    document.getElementById('loginError').style.display = 'block';
+    return;
+  }
+  currentUser = user;
+  initPanel();
+}
+
+function doLogout() {
+  Salon.auth.logout();
+  currentUser = null;
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('adminBody').classList.add('login-page');
+}
+
+// ── PANEL INIT ───────────────────────────────────
+const MANAGER_NAV = [
+  { id:'Dashboard',    label:'داشبورد',         icon:'fas fa-tachometer-alt' },
+  { id:'Reservations', label:'رزروها',           icon:'fas fa-calendar-check', badge:'resBadge' },
+  { id:'Consultations',label:'مشاوره‌ها',        icon:'fas fa-comments',        badge:'consBadge' },
+  { id:'Staff',        label:'مدیریت کارکنان',  icon:'fas fa-users' },
+  { id:'Blog',         label:'وبلاگ',            icon:'fas fa-newspaper' },
+  { id:'Services',     label:'خدمات',            icon:'fas fa-spa' },
+];
+const STAFF_NAV = [
+  { id:'Dashboard',    label:'داشبورد',    icon:'fas fa-tachometer-alt' },
+  { id:'Consultations',label:'مشاوره‌های من',icon:'fas fa-comments', badge:'consBadge' },
+  { id:'Reservations', label:'نوبت‌های من', icon:'fas fa-calendar-check' },
+];
+
+function initPanel() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  document.getElementById('adminBody').classList.remove('login-page');
+
+  // User info in sidebar
+  const avatarEl = document.getElementById('sidebarAvatar');
+  if (currentUser.photo) avatarEl.innerHTML = `<img src="${currentUser.photo}" alt=""/>`;
+  else avatarEl.innerHTML = `<i class="fas fa-user"></i>`;
+  document.getElementById('sidebarName').textContent = currentUser.name;
+  document.getElementById('sidebarRole').textContent = currentUser.isManager ? 'مدیر کل' : currentUser.role;
+
+  const navItems = currentUser.isManager ? MANAGER_NAV : STAFF_NAV;
+  document.getElementById('sidebarNav').innerHTML = navItems.map(n => `
+    <div class="adm-nav-item" data-sec="${n.id}" onclick="showSection('${n.id}')">
+      <i class="${n.icon} icon"></i> ${n.label}
+      ${n.badge ? `<span class="nav-badge" id="${n.badge}">۰</span>` : ''}
+    </div>`).join('');
+
+  if (currentUser.isManager) {
+    document.getElementById('consTitle').textContent = 'همه مشاوره‌ها';
+  } else {
+    document.getElementById('consTitle').textContent = 'مشاوره‌های من';
+  }
+
+  updateBadges();
+  showSection('Dashboard');
+
+  // Real-time: new reservations/consultations from other tabs
+  window.addEventListener('storage', e => {
+    if (e.key === 'ava_reservations' || e.key === 'ava_consultations') {
+      updateBadges();
+      if (e.key === 'ava_reservations') showAdmToast('رزرو جدید!', 'یک نوبت جدید ثبت شد.');
+      if (e.key === 'ava_consultations') showAdmToast('مشاوره جدید!', 'پیام مشاوره جدیدی رسید.');
+    }
+  });
+}
+
+function updateBadges() {
+  const rb = document.getElementById('resBadge');
+  const cb = document.getElementById('consBadge');
+  if (rb) {
+    const n = Salon.reservations.newCount();
+    rb.textContent = n.toLocaleString('fa-IR');
+    rb.style.display = n > 0 ? 'block' : 'none';
+  }
+  if (cb) {
+    const n = currentUser.isManager
+      ? Salon.consultations.get().filter(c => c.isNew).length
+      : Salon.consultations.newCount(currentUser.id);
+    cb.textContent = n.toLocaleString('fa-IR');
+    cb.style.display = n > 0 ? 'block' : 'none';
+  }
+}
+
+function showSection(id) {
+  document.querySelectorAll('.adm-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.adm-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec' + id).classList.add('active');
+  document.querySelector(`[data-sec="${id}"]`)?.classList.add('active');
+
+  if (id === 'Dashboard')     renderDashboard();
+  if (id === 'Reservations')  { renderResTable(); Salon.reservations.markAllRead(); updateBadges(); }
+  if (id === 'Consultations') renderConsList();
+  if (id === 'Staff')         renderStaffCards();
+  if (id === 'Blog')          renderBlogAdmin();
+  if (id === 'Services')      renderSvcTable();
+}
+
+// ── DASHBOARD ────────────────────────────────────
+function renderDashboard() {
+  const now = new Date();
+  document.getElementById('dashDate').textContent = now.toLocaleDateString('fa-IR', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  const reservations = Salon.reservations.get();
+  const consultations = currentUser.isManager ? Salon.consultations.get() : Salon.consultations.forStaff(currentUser.id);
+  const newRes = reservations.filter(r => r.isNew).length;
+  const newCons = consultations.filter(c => c.isNew).length;
+  const revenue = reservations.filter(r => r.status === 'done').reduce((a,r) => a + (r.servicePrice || 0), 0);
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon icon-rose"><i class="fas fa-calendar-check"></i></div>
+      <div class="stat-val">${reservations.length.toLocaleString('fa-IR')}</div>
+      <div class="stat-label">کل رزروها</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-gold"><i class="fas fa-bell"></i></div>
+      <div class="stat-val">${newRes.toLocaleString('fa-IR')}</div>
+      <div class="stat-label">رزرو جدید</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-blue"><i class="fas fa-comments"></i></div>
+      <div class="stat-val">${consultations.length.toLocaleString('fa-IR')}</div>
+      <div class="stat-label">مشاوره‌ها</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-green"><i class="fas fa-coins"></i></div>
+      <div class="stat-val">${(revenue/1000000).toLocaleString('fa-IR',{maximumFractionDigits:1})}</div>
+      <div class="stat-label">درآمد (میلیون تومان)</div>
+    </div>`;
+
+  const recentRes = reservations.slice(0,5);
+  document.getElementById('dashRecentRes').innerHTML = `
+    <thead><tr><th>مشتری</th><th>خدمت</th><th>تاریخ</th><th>وضعیت</th></tr></thead>
+    <tbody>${recentRes.map(r => `
+      <tr>
+        <td>${r.customerName}</td>
+        <td>${r.serviceName}</td>
+        <td>${r.date || '—'} ${r.time || ''}</td>
+        <td><span class="status st-${r.status || 'pending'}">${statusLabel(r.status)}</span></td>
+      </tr>`).join('')}
+    </tbody>`;
+
+  const recentCons = consultations.slice(0,5);
+  document.getElementById('dashRecentCons').innerHTML = recentCons.map(c => {
+    const last = c.messages[c.messages.length - 1];
+    return `
+      <div class="cons-thread-item" onclick="showSection('Consultations')" style="cursor:pointer;">
+        <div class="cons-thread-meta">
+          <span class="cons-thread-name">${c.customerName}</span>
+          <span class="status st-${c.status}">${c.status === 'open' ? 'باز' : 'پاسخ داده'}</span>
+        </div>
+        <div class="cons-thread-preview">${last ? last.text : '—'}</div>
+      </div>`;
+  }).join('') || '<div class="empty-state" style="padding:2rem;"><i class="fas fa-comments"></i>مشاوره‌ای ثبت نشده</div>';
+}
+
+function statusLabel(s) {
+  return {pending:'در انتظار',confirmed:'تأیید شده',done:'انجام شده',cancelled:'لغو شده'}[s] || s || '—';
+}
+
+// ── RESERVATIONS TABLE ───────────────────────────
+function renderResTable() {
+  let list = Salon.reservations.get();
+  if (!currentUser.isManager) list = list.filter(r => r.staffId === currentUser.id);
+  const q = document.getElementById('resSearch')?.value.toLowerCase() || '';
+  if (q) list = list.filter(r => (r.customerName+r.serviceName+r.id).toLowerCase().includes(q));
+
+  document.getElementById('resTableBody').innerHTML = list.map(r => `
+    <tr>
+      <td style="font-family:monospace;font-size:.8rem;">${r.id}</td>
+      <td>
+        <div style="font-weight:700;">${r.customerName}</div>
+        <div style="font-size:.75rem;color:rgba(242,237,230,.4);">${r.customerPhone || ''}</div>
+      </td>
+      <td>${r.serviceName}</td>
+      <td>${r.staffName || '—'}</td>
+      <td>${r.date || '—'}</td>
+      <td>${r.time || '—'}</td>
+      <td><span class="status st-${r.status || 'pending'}">${statusLabel(r.status)}</span></td>
+      <td>
+        <button class="btn-adm-ghost" onclick="openResDetail('${r.id}')"><i class="fas fa-eye"></i></button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;padding:2rem;color:rgba(242,237,230,.35);">رزروی یافت نشد</td></tr>';
+}
+
+function openResDetail(id) {
+  const r = Salon.reservations.get().find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('resDetailBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.5rem;">
+      <div class="stat-card"><div class="stat-label">نام مشتری</div><div style="font-weight:700;margin-top:.3rem;">${r.customerName}</div></div>
+      <div class="stat-card"><div class="stat-label">شماره موبایل</div><div style="font-weight:700;margin-top:.3rem;" dir="ltr">${r.customerPhone || '—'}</div></div>
+      <div class="stat-card"><div class="stat-label">خدمت</div><div style="font-weight:700;margin-top:.3rem;">${r.serviceName}</div></div>
+      <div class="stat-card"><div class="stat-label">متخصص</div><div style="font-weight:700;margin-top:.3rem;">${r.staffName || '—'}</div></div>
+      <div class="stat-card"><div class="stat-label">تاریخ</div><div style="font-weight:700;margin-top:.3rem;">${r.date || '—'} — ${r.time || ''}</div></div>
+      <div class="stat-card"><div class="stat-label">مبلغ</div><div style="font-weight:700;margin-top:.3rem;color:var(--rose);">${(r.servicePrice||0).toLocaleString('fa-IR')} تومان</div></div>
+    </div>
+    ${r.note ? `<div class="stat-card"><div class="stat-label">یادداشت مشتری</div><p style="margin:.5rem 0 0;">${r.note}</p></div>` : ''}
+    <div style="margin-top:1.5rem;">
+      <label style="font-size:.82rem;color:rgba(242,237,230,.5);display:block;margin-bottom:.5rem;">تغییر وضعیت:</label>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+        ${['pending','confirmed','done','cancelled'].map(s => `
+          <button class="btn-adm-outline${r.status===s?' active':''}" style="${r.status===s?'border-color:var(--rose);color:var(--rose);':''}"
+            onclick="updateResStatus('${id}','${s}')">
+            ${statusLabel(s)}
+          </button>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('resDetailFooter').innerHTML = `<button class="btn-adm-outline" onclick="closeModal('resDetailModal')">بستن</button>`;
+  document.getElementById('resDetailModal').classList.remove('hidden');
+}
+
+function updateResStatus(id, status) {
+  Salon.reservations.updateStatus(id, status);
+  renderResTable();
+  openResDetail(id);
+  showAdmToast('وضعیت تغییر کرد', statusLabel(status));
+}
+
+// ── CONSULTATIONS ────────────────────────────────
+let activeConsId = null;
+
+function renderConsList() {
+  let list = currentUser.isManager
+    ? Salon.consultations.get()
+    : Salon.consultations.forStaff(currentUser.id);
+  const q = document.getElementById('consSearch')?.value.toLowerCase() || '';
+  if (q) list = list.filter(c => c.customerName.toLowerCase().includes(q) || c.customerPhone?.includes(q));
+
+  document.getElementById('consListItems').innerHTML = list.map(c => {
+    const last = c.messages[c.messages.length - 1];
+    const s = Salon.staff.byId(c.staffId);
+    return `
+      <div class="cons-thread-item${c.id === activeConsId ? ' active' : ''}" onclick="openConsThread('${c.id}')">
+        <div class="cons-thread-meta">
+          <span class="cons-thread-name">${c.customerName}</span>
+          <span class="status st-${c.status}" style="font-size:.65rem;">${c.status==='open'?'باز':'پاسخ داده'}</span>
+        </div>
+        <div class="cons-thread-preview">${last ? last.text : '—'}</div>
+        ${s ? `<div style="font-size:.7rem;color:rgba(242,237,230,.3);margin-top:.2rem;">${s.name}</div>` : ''}
+      </div>`;
+  }).join('') || '<div style="padding:2rem;text-align:center;color:rgba(242,237,230,.3);">گفتگویی وجود ندارد</div>';
+}
+
+function openConsThread(id) {
+  activeConsId = id;
+  const c = Salon.consultations.get().find(x => x.id === id);
+  if (!c) return;
+  Salon.consultations.markRead(id);
+  updateBadges();
+  renderConsList();
+
+  const s = Salon.staff.byId(c.staffId);
+  document.getElementById('admChatHeader').innerHTML = `
+    <div>
+      <div style="font-weight:700;">${c.customerName}</div>
+      <div style="font-size:.78rem;color:rgba(242,237,230,.4);">${c.customerPhone || ''} — با ${s ? s.name : '—'}</div>
+    </div>
+    <div style="margin-right:auto;">
+      <span class="status st-${c.status}">${c.status === 'open' ? 'باز' : 'پاسخ داده'}</span>
+    </div>`;
+
+  document.getElementById('admChatMessages').innerHTML = c.messages.map(m => {
+    const isStaff = m.from === 'staff';
+    const msgStaff = isStaff ? Salon.staff.byId(m.staffId || c.staffId) : null;
+    return `
+      <div class="adm-msg${isStaff ? ' staff' : ' customer'}">
+        <div>
+          ${isStaff && msgStaff ? `<div style="font-size:.72rem;color:var(--rose);text-align:left;margin-bottom:.2rem;">${msgStaff.name}</div>` : ''}
+          <div class="adm-msg-bubble">
+            <div>${m.text}</div>
+            <div class="adm-msg-time">${formatTime(m.time)}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+  document.getElementById('admChatMessages').scrollTop = 9999;
+
+  const canReply = currentUser.isManager || currentUser.id === c.staffId;
+  document.getElementById('admChatInputWrap').style.display = canReply ? 'flex' : 'none';
+}
+
+function sendAdminReply() {
+  const text = document.getElementById('admChatInput').value.trim();
+  if (!text || !activeConsId) return;
+  Salon.consultations.reply(activeConsId, currentUser.id, text, 'staff');
+  document.getElementById('admChatInput').value = '';
+  openConsThread(activeConsId);
+  renderConsList();
+}
+
+function onAdmChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAdminReply(); }
+}
+
+// ── STAFF MANAGEMENT ─────────────────────────────
+function renderStaffCards() {
+  const list = Salon.staff.get().filter(s => !s.isManager);
+  document.getElementById('staffCardGrid').innerHTML = list.map(s => `
+    <div class="staff-mgmt-card">
+      <img src="${s.photo || 'https://loremflickr.com/400/300/woman,portrait?lock=' + s.id}" alt="${s.name}"/>
+      <div class="staff-mgmt-body">
+        <div class="staff-mgmt-name">${s.name}</div>
+        <div class="staff-mgmt-role">${s.role}</div>
+        <div style="font-size:.75rem;color:rgba(242,237,230,.4);margin-bottom:.4rem;">@${s.username}</div>
+        <div style="margin-bottom:.8rem;">
+          <span class="status ${s.isActive ? 'st-confirmed' : 'st-cancelled'}">${s.isActive ? 'فعال' : 'غیرفعال'}</span>
+        </div>
+        <div class="staff-mgmt-actions">
+          <button class="btn-adm-outline" style="flex:1;" onclick="editStaff(${s.id})"><i class="fas fa-edit"></i> ویرایش</button>
+          <button class="btn-adm-danger" onclick="deleteStaff(${s.id})"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`).join('') || '<div class="empty-state"><i class="fas fa-users"></i>کارمندی ثبت نشده</div>';
+}
+
+function openStaffModal(prefill) {
+  document.getElementById('staffModalTitle').textContent = 'افزودن کارمند جدید';
+  document.getElementById('staffEditId').value = '';
+  ['sfName','sfRole','sfUser','sfPass','sfBio','sfSpecialties','sfPhoto'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('sfActive').checked = true;
+  if (prefill) {
+    document.getElementById('staffModalTitle').textContent = 'ویرایش کارمند';
+    document.getElementById('staffEditId').value = prefill.id;
+    document.getElementById('sfName').value = prefill.name || '';
+    document.getElementById('sfRole').value = prefill.role || '';
+    document.getElementById('sfUser').value = prefill.username || '';
+    document.getElementById('sfBio').value  = prefill.bio || '';
+    document.getElementById('sfSpecialties').value = (prefill.specialties || []).join('، ');
+    document.getElementById('sfPhoto').value = prefill.photo || '';
+    document.getElementById('sfActive').checked = prefill.isActive !== false;
+  }
+  document.getElementById('staffModal').classList.remove('hidden');
+}
+
+function editStaff(id) {
+  const s = Salon.staff.byId(id);
+  if (s) openStaffModal(s);
+}
+
+function deleteStaff(id) {
+  if (!confirm('آیا مطمئن هستید؟')) return;
+  Salon.staff.delete(id);
+  renderStaffCards();
+  showAdmToast('حذف شد', 'کارمند از سیستم حذف شد.');
+}
+
+function saveStaff() {
+  const editId = document.getElementById('staffEditId').value;
+  const name = document.getElementById('sfName').value.trim();
+  const role = document.getElementById('sfRole').value.trim();
+  const user = document.getElementById('sfUser').value.trim();
+  const pass = document.getElementById('sfPass').value.trim();
+  if (!name || !role || !user) { alert('نام، سمت و نام کاربری الزامی است.'); return; }
+
+  const data = {
+    name, role,
+    username: user,
+    bio: document.getElementById('sfBio').value.trim(),
+    specialties: document.getElementById('sfSpecialties').value.split(/[،,]/).map(s=>s.trim()).filter(Boolean),
+    photo: document.getElementById('sfPhoto').value.trim() || `https://loremflickr.com/400/400/woman,portrait?lock=${Date.now()}`,
+    isActive: document.getElementById('sfActive').checked,
+  };
+  if (pass) data.password = pass;
+
+  if (editId) {
+    Salon.staff.update({ id: parseInt(editId), ...data });
+    showAdmToast('ویرایش شد', `اطلاعات ${name} ذخیره شد.`);
+  } else {
+    if (!pass) { alert('رمز عبور الزامی است.'); return; }
+    Salon.staff.add({ ...data, password: pass });
+    showAdmToast('افزوده شد', `${name} به تیم اضافه شد.`);
+  }
+  closeModal('staffModal');
+  renderStaffCards();
+}
+
+// ── BLOG MANAGEMENT ──────────────────────────────
+function renderBlogAdmin() {
+  const posts = Salon.blog.get();
+  document.getElementById('blogAdminList').innerHTML = posts.map(p => `
+    <div class="blog-admin-card">
+      <img src="${p.image}" alt=""/>
+      <div class="blog-admin-info">
+        <div class="blog-admin-title">${p.title}</div>
+        <div class="blog-admin-meta">${p.category} — ${p.author} — ${p.date}</div>
+      </div>
+      <div class="blog-admin-actions">
+        <button class="btn-adm-outline" onclick="editBlogPost(${p.id})"><i class="fas fa-edit"></i></button>
+        <button class="btn-adm-danger"  onclick="deleteBlogPost(${p.id})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`).join('') || '<div class="empty-state"><i class="fas fa-newspaper"></i>مقاله‌ای ثبت نشده</div>';
+}
+
+function openBlogModal(prefill) {
+  document.getElementById('blogModalTitle').textContent = prefill ? 'ویرایش مقاله' : 'مقاله جدید';
+  document.getElementById('blogEditId').value = prefill ? prefill.id : '';
+  document.getElementById('blTitle').value   = prefill ? prefill.title   : '';
+  document.getElementById('blAuthor').value  = prefill ? prefill.author  : currentUser.name;
+  document.getElementById('blExcerpt').value = prefill ? prefill.excerpt : '';
+  document.getElementById('blContent').value = prefill ? (prefill.content || '') : '';
+  document.getElementById('blImg').value     = prefill ? prefill.image   : '';
+  document.getElementById('blRead').value    = prefill ? prefill.readTime : '۵ دقیقه';
+  if (prefill) document.getElementById('blCat').value = prefill.category || 'پوست';
+  document.getElementById('blogModal').classList.remove('hidden');
+}
+
+function editBlogPost(id) {
+  const p = Salon.blog.get().find(x => x.id === id);
+  if (p) openBlogModal(p);
+}
+
+function deleteBlogPost(id) {
+  if (!confirm('این مقاله حذف شود؟')) return;
+  Salon.blog.delete(id);
+  renderBlogAdmin();
+}
+
+function saveBlogPost() {
+  const editId = document.getElementById('blogEditId').value;
+  const title  = document.getElementById('blTitle').value.trim();
+  if (!title) { alert('عنوان الزامی است.'); return; }
+  const data = {
+    title,
+    category: document.getElementById('blCat').value,
+    author:   document.getElementById('blAuthor').value.trim() || currentUser.name,
+    excerpt:  document.getElementById('blExcerpt').value.trim(),
+    content:  document.getElementById('blContent').value.trim(),
+    image:    document.getElementById('blImg').value.trim() || 'https://loremflickr.com/800/400/beauty,salon?lock=1',
+    readTime: document.getElementById('blRead').value.trim() || '۵ دقیقه',
+    date:     new Date().toLocaleDateString('fa-IR'),
+  };
+  if (editId) {
+    Salon.blog.update({ id: parseInt(editId), ...data });
+    showAdmToast('ویرایش شد', 'مقاله بروزرسانی شد.');
+  } else {
+    Salon.blog.add(data);
+    showAdmToast('منتشر شد', `«${title}» منتشر شد.`);
+  }
+  closeModal('blogModal');
+  renderBlogAdmin();
+}
+
+// ── SERVICES ─────────────────────────────────────
+function renderSvcTable() {
+  const list = Salon.services.get();
+  document.getElementById('svcTableBody').innerHTML = list.map(s => `
+    <tr>
+      <td><img src="${s.image}" style="width:50px;height:40px;object-fit:cover;border-radius:6px;"/></td>
+      <td>${s.name}</td>
+      <td>${s.category}</td>
+      <td>${s.duration} دقیقه</td>
+      <td>${s.price.toLocaleString('fa-IR')} تومان</td>
+      <td>
+        <button class="btn-adm-ghost" onclick="editSvc(${s.id})"><i class="fas fa-edit"></i></button>
+        <button class="btn-adm-ghost" style="color:#ff5050;" onclick="deleteSvc(${s.id})"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:2rem;color:rgba(242,237,230,.35);">خدماتی ثبت نشده</td></tr>';
+}
+
+function openSvcModal(prefill) {
+  document.getElementById('svcModalTitle').textContent = prefill ? 'ویرایش خدمت' : 'خدمت جدید';
+  document.getElementById('svcEditId').value = prefill ? prefill.id : '';
+  document.getElementById('svName').value  = prefill ? prefill.name     : '';
+  document.getElementById('svDur').value   = prefill ? prefill.duration : '';
+  document.getElementById('svPrice').value = prefill ? prefill.price    : '';
+  document.getElementById('svDesc').value  = prefill ? prefill.desc     : '';
+  document.getElementById('svImg').value   = prefill ? prefill.image    : '';
+  if (prefill) document.getElementById('svCat').value = prefill.category || 'پوست';
+  document.getElementById('svcModal').classList.remove('hidden');
+}
+
+function editSvc(id) {
+  const s = Salon.services.get().find(x => x.id === id);
+  if (s) openSvcModal(s);
+}
+
+function deleteSvc(id) {
+  if (!confirm('این خدمت حذف شود؟')) return;
+  Salon.services.delete(id);
+  renderSvcTable();
+}
+
+function saveService() {
+  const editId = document.getElementById('svcEditId').value;
+  const name = document.getElementById('svName').value.trim();
+  if (!name) { alert('نام خدمت الزامی است.'); return; }
+  const data = {
+    name,
+    category: document.getElementById('svCat').value,
+    duration: parseInt(document.getElementById('svDur').value) || 60,
+    price:    parseInt(document.getElementById('svPrice').value) || 0,
+    desc:     document.getElementById('svDesc').value.trim(),
+    image:    document.getElementById('svImg').value.trim() || 'https://loremflickr.com/400/300/beauty,salon?lock=1',
+    staffIds: [],
+  };
+  if (editId) {
+    Salon.services.update({ id: parseInt(editId), ...data });
+    showAdmToast('ویرایش شد', 'خدمت بروزرسانی شد.');
+  } else {
+    Salon.services.add(data);
+    showAdmToast('اضافه شد', `«${name}» اضافه شد.`);
+  }
+  closeModal('svcModal');
+  renderSvcTable();
+}
+
+// ── INIT ─────────────────────────────────────────
+// Auto-login if session exists
+const existing = Salon.auth.current();
+if (existing) {
+  currentUser = existing;
+  initPanel();
+}
+</script>
+</body>
+</html>

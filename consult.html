@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>مشاوره آنلاین — سالن زیبایی آوا</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<div id="navPlaceholder"></div>
+
+<div class="page-hero" style="padding-bottom:2rem;">
+  <div class="container">
+    <span class="sub">سالن زیبایی آوا</span>
+    <h1>مشاوره آنلاین</h1>
+    <p>مستقیم با متخصص مورد نظرتان گفتگو کنید.</p>
+  </div>
+</div>
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+
+    <!-- State A: Choose staff -->
+    <div id="stateChoose">
+      <div class="section-header centered" style="margin-bottom:2.5rem;">
+        <h2>متخصص خود را انتخاب کنید</h2>
+        <p>پس از انتخاب، می‌توانید پیام خود را ارسال کنید.</p>
+      </div>
+      <div class="consult-staff-grid" id="consultStaffGrid"></div>
+    </div>
+
+    <!-- State B: New customer form -->
+    <div id="stateNewCustomer" style="display:none;max-width:480px;margin:0 auto;">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;">
+        <button class="btn btn-outline btn-sm" onclick="backToChoose()"><i class="fas fa-arrow-right"></i> برگشت</button>
+        <div id="formStaffCard" style="display:flex;align-items:center;gap:0.8rem;"></div>
+      </div>
+      <div class="res-panel">
+        <div class="res-panel-title"><i class="fas fa-user-plus"></i> اطلاعات خود را وارد کنید</div>
+        <div class="form-group"><label>نام و نام خانوادگی <span style="color:var(--rose);">*</span></label><input type="text" id="newName" placeholder="نام کامل"/></div>
+        <div class="form-group"><label>شماره موبایل <span style="color:var(--rose);">*</span></label><input type="tel" id="newPhone" placeholder="۰۹۱۲۳۴۵۶۷۸۹" dir="ltr"/></div>
+        <div class="form-group"><label>اولین پیام شما <span style="color:var(--rose);">*</span></label><textarea id="newMsg" rows="4" placeholder="سوال یا درخواست مشاوره خود را بنویسید..."></textarea></div>
+        <button class="btn btn-rose btn-full" onclick="startConsultation()"><i class="fas fa-paper-plane"></i> شروع مشاوره</button>
+        <div style="margin-top:1rem;text-align:center;">
+          <button class="btn btn-ghost" onclick="showExistingLookup()">قبلاً مشاوره داشتم، ورود با شماره موبایل</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- State C: Returning customer lookup -->
+    <div id="stateReturning" style="display:none;max-width:400px;margin:0 auto;">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;">
+        <button class="btn btn-outline btn-sm" onclick="backToNew()"><i class="fas fa-arrow-right"></i> برگشت</button>
+      </div>
+      <div class="res-panel">
+        <div class="res-panel-title"><i class="fas fa-phone"></i> ورود با شماره موبایل</div>
+        <div class="form-group">
+          <label>شماره موبایل</label>
+          <input type="tel" id="lookupPhone" placeholder="۰۹۱۲۳۴۵۶۷۸۹" dir="ltr"/>
+        </div>
+        <button class="btn btn-rose btn-full" onclick="lookupThread()"><i class="fas fa-search"></i> جستجو</button>
+      </div>
+    </div>
+
+    <!-- State D: Chat view -->
+    <div id="stateChat" style="display:none;">
+      <div class="chat-layout">
+        <div class="chat-sidebar">
+          <div class="chat-sidebar-header">
+            <strong>گفتگوهای من</strong>
+          </div>
+          <div id="chatThreadList"></div>
+        </div>
+        <div class="chat-main">
+          <div class="chat-header" id="chatHeader"></div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input-bar">
+            <textarea class="chat-input" id="chatInput" rows="1" placeholder="پیام خود را بنویسید..." onkeydown="onChatKey(event)"></textarea>
+            <button class="chat-send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div id="footerPlaceholder"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('navPlaceholder').innerHTML = renderNav('مشاوره آنلاین');
+  document.getElementById('footerPlaceholder').innerHTML = renderFooter();
+
+  let selectedStaffId = null;
+  let currentConsultId = null;
+  let customerInfo = null; // { name, phone }
+  let allThreads = [];
+
+  function show(id) {
+    ['stateChoose','stateNewCustomer','stateReturning','stateChat'].forEach(s => {
+      document.getElementById(s).style.display = (s === id) ? '' : 'none';
+    });
+  }
+
+  // Render staff cards
+  const staff = Salon.staff.get().filter(s => !s.isManager && s.isActive);
+  document.getElementById('consultStaffGrid').innerHTML = staff.map(s => `
+    <div class="consult-staff-card" onclick="selectStaff(${s.id})">
+      <div class="consult-staff-avatar">
+        <img src="${s.photo}" alt="${s.name}"/>
+        <div class="online-dot"></div>
+      </div>
+      <h3>${s.name}</h3>
+      <p>${s.role}</p>
+      <div class="team-specialties" style="justify-content:center;margin-bottom:1rem;">
+        ${s.specialties.slice(0,2).map(sp => `<span class="sp-tag">${sp}</span>`).join('')}
+      </div>
+      <button class="btn btn-rose btn-sm btn-full">شروع مشاوره</button>
+    </div>`).join('');
+
+  function selectStaff(staffId) {
+    selectedStaffId = staffId;
+    const s = Salon.staff.byId(staffId);
+
+    // Check if user already has a thread with this staff
+    const phone = localStorage.getItem('ava_customer_phone');
+    if (phone) {
+      const existing = Salon.consultations.byPhone(phone);
+      if (existing.length) {
+        customerInfo = { name: existing[0].customerName, phone };
+        loadChatView(existing, staffId);
+        return;
+      }
+    }
+
+    // Show staff card in form header
+    document.getElementById('formStaffCard').innerHTML = `
+      <img src="${s.photo}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;"/>
+      <div><strong>${s.name}</strong><br><small>${s.role}</small></div>`;
+    show('stateNewCustomer');
+  }
+
+  function backToChoose() {
+    selectedStaffId = null;
+    show('stateChoose');
+  }
+
+  function backToNew() {
+    show('stateNewCustomer');
+  }
+
+  function showExistingLookup() {
+    show('stateReturning');
+  }
+
+  function lookupThread() {
+    const phone = document.getElementById('lookupPhone').value.trim();
+    if (!phone) { showToast('شماره موبایل را وارد کنید.','error'); return; }
+    const threads = Salon.consultations.byPhone(phone);
+    if (!threads.length) {
+      showToast('گفتگویی با این شماره یافت نشد.','error');
+      return;
+    }
+    customerInfo = { name: threads[0].customerName, phone };
+    localStorage.setItem('ava_customer_phone', phone);
+    loadChatView(threads, selectedStaffId);
+  }
+
+  function startConsultation() {
+    const name = document.getElementById('newName').value.trim();
+    const phone = document.getElementById('newPhone').value.trim();
+    const msg   = document.getElementById('newMsg').value.trim();
+    if (!name || !phone || !msg) { showToast('لطفاً همه فیلدها را پر کنید.','error'); return; }
+
+    const consId = Salon.consultations.start({
+      customerName: name,
+      customerPhone: phone,
+      staffId: selectedStaffId,
+      firstMessage: msg,
+    });
+
+    customerInfo = { name, phone };
+    localStorage.setItem('ava_customer_phone', phone);
+    currentConsultId = consId;
+
+    const threads = Salon.consultations.byPhone(phone);
+    loadChatView(threads, selectedStaffId);
+    showToast('مشاوره شما شروع شد. منتظر پاسخ متخصص باشید.','success');
+  }
+
+  function loadChatView(threads, preferStaffId) {
+    allThreads = threads;
+    show('stateChat');
+
+    // Sidebar: list all threads
+    renderThreadList();
+
+    // Auto-select: prefer the one with preferStaffId, else first
+    const preferred = preferStaffId ? threads.find(t => t.staffId === preferStaffId) : null;
+    openThread((preferred || threads[0]).id);
+  }
+
+  function renderThreadList() {
+    const list = document.getElementById('chatThreadList');
+    list.innerHTML = allThreads.map(t => {
+      const s = Salon.staff.byId(t.staffId);
+      const last = t.messages[t.messages.length - 1];
+      const isCurrent = t.id === currentConsultId;
+      return `
+        <div class="chat-thread-item${isCurrent ? ' active' : ''}" onclick="openThread('${t.id}')">
+          <img src="${s ? s.photo : ''}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;"/>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:0.9rem;">${s ? s.name : '—'}</div>
+            <div style="font-size:0.75rem;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${last ? last.text : ''}</div>
+          </div>
+          <div style="font-size:0.7rem;color:var(--text-2);flex-shrink:0;">${last ? formatTime(last.time) : ''}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function openThread(id) {
+    currentConsultId = id;
+    const thread = Salon.consultations.get().find(c => c.id === id);
+    if (!thread) return;
+    const s = Salon.staff.byId(thread.staffId);
+
+    // Update active state
+    document.querySelectorAll('.chat-thread-item').forEach(el => el.classList.remove('active'));
+    const el = document.querySelector(`.chat-thread-item[onclick="openThread('${id}')"]`);
+    if (el) el.classList.add('active');
+
+    // Header
+    document.getElementById('chatHeader').innerHTML = s ? `
+      <img src="${s.photo}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;"/>
+      <div>
+        <strong>${s.name}</strong>
+        <div style="font-size:0.8rem;color:var(--text-2);">${s.role}</div>
+      </div>
+      <div style="margin-right:auto;">
+        <span class="status-badge ${thread.status === 'open' ? 'open' : 'answered'}">
+          ${thread.status === 'open' ? 'در انتظار پاسخ' : 'پاسخ داده شده'}
+        </span>
+      </div>` : '';
+
+    renderMessages(thread);
+  }
+
+  function renderMessages(thread) {
+    const box = document.getElementById('chatMessages');
+    box.innerHTML = thread.messages.map(m => {
+      const isCustomer = m.from === 'customer';
+      const staffMember = !isCustomer ? Salon.staff.byId(m.staffId || thread.staffId) : null;
+      return `
+        <div class="chat-msg${isCustomer ? ' customer' : ' staff'}">
+          ${!isCustomer ? `<img src="${staffMember ? staffMember.photo : ''}" class="chat-avatar"/>` : ''}
+          <div class="chat-bubble">
+            ${!isCustomer && staffMember ? `<div class="bubble-name">${staffMember.name}</div>` : ''}
+            <div class="bubble-text">${m.text}</div>
+            <div class="bubble-time">${formatTime(m.time)}</div>
+          </div>
+          ${isCustomer ? `<div class="chat-avatar customer-avatar"><i class="fas fa-user"></i></div>` : ''}
+        </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text || !currentConsultId) return;
+    Salon.consultations.reply(currentConsultId, null, text, 'customer');
+    input.value = '';
+    const thread = Salon.consultations.get().find(c => c.id === currentConsultId);
+    renderMessages(thread);
+    allThreads = Salon.consultations.byPhone(customerInfo.phone);
+    renderThreadList();
+    document.querySelector(`.chat-thread-item[onclick="openThread('${currentConsultId}')"]`)?.classList.add('active');
+  }
+
+  function onChatKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  // Poll for new messages every 5s
+  setInterval(() => {
+    if (currentConsultId && document.getElementById('stateChat').style.display !== 'none') {
+      const thread = Salon.consultations.get().find(c => c.id === currentConsultId);
+      if (thread) renderMessages(thread);
+    }
+  }, 5000);
+</script>
+</body>
+</html>
